@@ -57,7 +57,11 @@ The files of the mod itself are unchanged. Please report problems with the port 
 
 ## Uninstall
 
-Delete the folder `supergta` in PengVIn's `mods` folder, and also `mods/.pengvin/data/vise/packages/superman`. Do the second one too if you only switch the mod off, otherwise VISE still runs its script. The mod puts it back when you switch it on again.
+To switch the mod off, close the game and turn it off in PengVIn. Since 1.3.1-pengvin.4 its script no longer runs then.
+
+To remove it, delete the folder `supergta` in PengVIn's `mods` folder, and also `mods/.pengvin/data/vise/packages/superman`.
+
+If you still see "SuperGTA is off: VISE does not run superman_guard.asi" with the mod switched off (after a crash, or if you switched off an older version), delete that second folder. The mod puts it back when you switch it on again.
 
 > **This mod is designed to work on a NON-OFFICIAL port of GTA VI on PC.**
 > It may be unstable or not work properly.
