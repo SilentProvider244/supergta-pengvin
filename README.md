@@ -1,17 +1,17 @@
 # SuperGTA for PengVIn (a port)
 
-**This is a port, not our own mod.** The mod is **[SuperGTA](https://github.com/iDannyMZ/SuperGTA) by DannyMZ**, version 1.2.13. The powers, the animations, the effects and the sounds are all their work. All credit goes to them, and the port is published with their permission. If you like the mod, support the author: **[DannyMZ on Ko-fi](https://ko-fi.com/dannymz)**.
+**This is a port, not our own mod.** The mod is **[SuperGTA](https://github.com/iDannyMZ/SuperGTA) by DannyMZ**, version 1.3.1. The powers, the animations, the effects and the sounds are all their work. All credit goes to them, and the port is published with their permission. If you like the mod, support the author: **[DannyMZ on Ko-fi](https://ko-fi.com/dannymz)**.
 
 This port makes it run on Linux with [PengVIn](https://git.gtahub.st/pengvin-community).
 
 - Original mod: https://github.com/iDannyMZ/SuperGTA
 - Original releases: https://github.com/iDannyMZ/SuperGTA/releases
 
-Fly, launch into the sky, break the sound barrier, use heat vision, run at super speed, punch and throw people and cars.
+Fly, launch into the sky, break the sound barrier, use heat vision, run at super speed, punch and throw people and cars. New since 1.3: rebuilt flight, hold on to helicopters, planes and jets, swing vehicles by the tail and throw them.
 
 ## Install
 
-1. Install VISE from the mod list in PengVIn.
+1. Install VISE 1.2.1 or newer from the mod list in PengVIn.
 2. Download the zip from [Releases](https://github.com/SilentProvider244/supergta-pengvin/releases/latest) and unpack it into PengVIn's `mods` folder.
 3. Switch **SuperGTA (Port)** on and start the game. The first time, the mod sets itself up and asks you to **restart the game once**.
 
@@ -27,6 +27,8 @@ Fly, launch into the sky, break the sound barrier, use heat vision, run at super
 | Fast (again: faster) | left Shift | RB + left stick |
 | Punch, throw | left mouse button | RB + X |
 | Grab, let go | right mouse button | RB + Y |
+| Hold on to an aircraft in the air | right mouse button | RB + Y |
+| Swing what he holds, let go to throw | hold left mouse button | hold RB + X |
 | Lock on | middle mouse button | not set |
 | Heat vision | hold 1 | hold RB + RT |
 | Next laser type, glowing eyes | 3, 2 | not set |
