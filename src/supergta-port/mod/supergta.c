@@ -31,10 +31,11 @@ static void starten(void){stand=-1;if(!access(marke,F_OK)){hinweis("SuperGTA sta
 #include "anleitung.h"
 #include "knoepfe.h"
 #include "../../gemeinsam/polizei.h"
+#include "../../gemeinsam/behalten.h"
 #include "paket.h"
-static void takt(uintptr_t u,uint32_t f,double dt,bool da){if(da)polizei_takt(stand>0&&kraefte()==1);anleitung_takt(da);if(stand>0){if(da)knoepfe_takt();if(++nach==1800)setze(0);return;}if(stand<0||!da||++bereit<120)return;unsigned long gs=0;syscall(SYS_arch_prctl,ARCH_GET_GS,&gs);if(!gs){static int m;if(!m++)say("Takt ohne Windows-Umgebung");return;}starten();}
+static void takt(uintptr_t u,uint32_t f,double dt,bool da){static double tb;if(jetztS()>tb){tb=jetztS()+1;behalten_merken();}if(da)polizei_takt(stand>0&&kraefte()==1);anleitung_takt(da);if(stand>0){if(da)knoepfe_takt();if(++nach==1800)setze(0);return;}if(stand<0||!da||++bereit<120)return;unsigned long gs=0;syscall(SYS_arch_prctl,ARCH_GET_GS,&gs);if(!gs){static int m;if(!m++)say("Takt ohne Windows-Umgebung");return;}starten();}
 static void bild(uintptr_t u,const pengvin_overlay_t*o){if(o){gross[0]=o->width;gross[1]=o->height;anleitung_zeichnen(o);}}
 static void zu(uintptr_t u){if(stand>0)setze(0);}
-__attribute__((visibility("default"))) bool pengvin_mod_entry(const pengvin_host_api_t*h,pengvin_mod_callbacks_t*c){if(!h||h->abi_version!=PENGVIN_MOD_ABI_VERSION||h->size<sizeof*h||h->title_base!=0x140000000ull)return false;static pengvin_host_api_t kop;memcpy(&kop,h,sizeof kop);H=&kop;
+__attribute__((visibility("default"))) bool pengvin_mod_entry(const pengvin_host_api_t*h,pengvin_mod_callbacks_t*c){if(!h||h->abi_version!=PENGVIN_MOD_ABI_VERSION||h->size<offsetof(pengvin_host_api_t,line)||h->title_base!=0x140000000ull)return false;static pengvin_host_api_t kop;memcpy(&kop,h,h->size<sizeof kop?h->size:sizeof kop);H=&kop;
  snprintf(mdir,512,"%.*s",(int)h->mod_dir.len,(char*)h->mod_dir.data);snprintf(marke,600,"%.*s/startet",(int)h->data_dir.len,(char*)h->data_dir.data);snprintf(paket,600,"%.*s/../vise/packages/superman/vise.mod.json",(int)h->data_dir.len,(char*)h->data_dir.data);
  Dl_info di;if(dladdr((void*)takt,&di))dlopen(di.dli_fname,RTLD_NOW|RTLD_NODELETE);c->size=sizeof*c;c->tick=takt;c->overlay=bild;c->shutdown=zu;c->on_gamepad=knoepfe_pad;static const char r[]="vise:ready";H->events.subscribe(H->events.ctx,(pengvin_utf8_t){(void*)r,sizeof r-1},dateien,0);dateien(0,(pengvin_utf8_t){0},(pengvin_utf8_t){0});einrichten();polizei_melden("Police react to your powers","Polizei reagiert auf deine Kraefte","Crimes with your powers can bring you a wanted level. Off: no wanted level while the powers are on.","Taten mit deinen Kraeften bringen Fahndungssterne. Aus: keine Sterne, solange die Kraefte an sind.");anleitung_melden();return true;}
