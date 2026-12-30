@@ -6,19 +6,19 @@
       "id": "supergta",
       "added": "2026-12-30T00:48:07Z",
       "name": "SuperGTA (port)",
-      "version": "1.3.1-pengvin.2",
+      "version": "1.3.1-pengvin.3",
       "author": "DannyMZ; PengVIn port by SilentProvider244",
-      "updated": "2026-12-30T00:58:47Z",
+      "updated": "2026-12-30T19:29:09Z",
       "category": "Gameplay",
       "summary": "Port of DannyMZ's SuperGTA: fly, heat vision, super speed, throw people and cars.",
       "description": "SuperGTA 1.3.1 by DannyMZ, ported to PengVIn. Fly, launch into the sky, break the sound barrier, use heat vision, run at super speed, hold on to helicopters and planes, punch, swing and throw people and cars. Original mod: https://github.com/iDannyMZ/SuperGTA. The police react to the powers by default; a switch in the mod's settings turns that off. The port's settings are in English and German.",
       "library": "libsupergta.so",
       "prebuilt": {
         "repo": "SilentProvider244/supergta-pengvin",
-        "tag": "v1.3.1-pengvin.2",
-        "asset": "supergta-v1.3.1-pengvin.2.zip",
-        "sha256": "f8e2bd748949f25641d51ff3d2da44af2d348f1d6d47e613ce8bd058e7a5537b",
-        "size": 13530575
+        "tag": "v1.3.1-pengvin.3",
+        "asset": "supergta-v1.3.1-pengvin.3.zip",
+        "sha256": "dd54d0a35645a30b382c13581454752b2646175b602e193a900ffc9b2fb5af01",
+        "size": 13531126
       },
       "requires": [
         "vise"
