@@ -11,6 +11,10 @@ Fly, launch into the sky, break the sound barrier, use heat vision, run at super
 
 ## Install
 
+**With one click:** in PengVIn open **Mods → Browse → Sources**, paste `github.com/SilentProvider244/supergta-pengvin`, press **Add**, then **Install** the mod. PengVIn gets VISE too if it is missing. For all our mods at once use `github.com/SilentProvider244/pengvin-mods` instead (one of the two links is enough). If you unpacked the zip by hand before, remove that mod first.
+
+**By hand:**
+
 1. You need PengVIn 0.3.3 or newer. Install VISE 1.2.1 or newer from the mod list in PengVIn.
 2. Download the zip from [Releases](https://github.com/SilentProvider244/supergta-pengvin/releases/latest) and unpack it into PengVIn's `mods` folder.
 3. Switch **SuperGTA (Port)** on and start the game. The first time, the mod sets itself up and asks you to **restart the game once**.
