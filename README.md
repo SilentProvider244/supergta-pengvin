@@ -1,6 +1,6 @@
 # SuperGTA for PengVIn (a port)
 
-**This is a port, not our own mod.** The mod is **[SuperGTA](https://github.com/iDannyMZ/SuperGTA) by DannyMZ**, version 1.3.1. The powers, the animations, the effects and the sounds are all their work. All credit goes to them, and the port is published with their permission. If you like the mod, support the author: **[DannyMZ on Ko-fi](https://ko-fi.com/dannymz)**.
+**This is a port, not our own mod.** The mod is **[SuperGTA](https://github.com/iDannyMZ/SuperGTA) by DannyMZ**, version 1.3.2. The powers, the animations, the effects and the sounds are all their work. All credit goes to them, and the port is published with their permission. If you like the mod, support the author: **[DannyMZ on Ko-fi](https://ko-fi.com/dannymz)**.
 
 This port makes it run on Linux with [PengVIn](https://git.gtahub.st/pengvin-community).
 
@@ -32,6 +32,7 @@ Fly, launch into the sky, break the sound barrier, use heat vision, run at super
 | Punch, throw | left mouse button | RB + X |
 | Grab, let go | right mouse button | RB + Y |
 | Hold on to an aircraft in the air | right mouse button | RB + Y |
+| Pull the pilot out while holding on | E (or F, 5) | Y |
 | Swing what he holds, let go to throw | hold left mouse button | hold RB + X |
 | Lock on | middle mouse button | not set |
 | Heat vision | hold 1 | hold RB + RT |
@@ -50,6 +51,7 @@ These two and the key list are in English and German, following the language of 
 
 - Runs the four original plugins on Linux and loads the scripts and animations through VISE.
 - The menu is on F6 instead of M, which opens the map.
+- E pulls the pilot out while you hold on to an aircraft, because E is PengVIn's key for getting in. F works too.
 - Buttons you give to the powers do not trigger the game's own action at the same time.
 - The settings above.
 
