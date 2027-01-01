@@ -1,6 +1,6 @@
 # SuperGTA for PengVIn (a port)
 
-**This is a port, not our own mod.** The mod is **[SuperGTA](https://github.com/iDannyMZ/SuperGTA) by DannyMZ**, version 1.3.2. The powers, the animations, the effects and the sounds are all their work. All credit goes to them, and the port is published with their permission. If you like the mod, support the author: **[DannyMZ on Ko-fi](https://ko-fi.com/dannymz)**.
+**This is a port, not our own mod.** The mod is **[SuperGTA](https://github.com/iDannyMZ/SuperGTA) by DannyMZ**, version 1.4.1. The powers, the animations, the effects and the sounds are all their work. All credit goes to them, and the port is published with their permission. If you like the mod, support the author: **[DannyMZ on Ko-fi](https://ko-fi.com/dannymz)**.
 
 This port makes it run on Linux with [PengVIn](https://git.gtahub.st/pengvin-community).
 
@@ -15,7 +15,7 @@ Fly, launch into the sky, break the sound barrier, use heat vision, run at super
 
 **By hand:**
 
-1. You need PengVIn 0.3.3 or newer. Install VISE 1.2.2 or newer from the mod list in PengVIn.
+1. You need PengVIn 0.3.3 or newer. Install VISE 1.2.5 or newer from the mod list in PengVIn.
 2. Download the zip from [Releases](https://github.com/SilentProvider244/supergta-pengvin/releases/latest) and unpack it into PengVIn's `mods` folder.
 3. Switch **SuperGTA (Port)** on and start the game. The first time, the mod sets itself up and asks you to **restart the game once**.
 
@@ -37,6 +37,7 @@ Fly, launch into the sky, break the sound barrier, use heat vision, run at super
 | Lock on | middle mouse button | not set |
 | Heat vision | hold 1 | hold RB + RT |
 | Next laser type, glowing eyes | 3, 2 | not set |
+| Slow motion on or off | 4 | RB + D-pad down |
 
 Keys can be changed in the mod's own menu or in the pause menu: PengVIn → Mods → SuperGTA (Port). They are shown on screen when the powers go on.
 
@@ -51,6 +52,7 @@ These two and the key list are in English and German, following the language of 
 
 - Runs the four original plugins on Linux and loads the scripts and animations through VISE.
 - The menu is on F6 instead of M, which opens the map.
+- The heat vision beam is drawn on the screen instead of being a glowing object in the world, because those objects can look black here. The setting "Laser as a glowing object" brings the original back.
 - E pulls the pilot out while you hold on to an aircraft, because E is PengVIn's key for getting in. F works too.
 - Buttons you give to the powers do not trigger the game's own action at the same time.
 - The settings above.

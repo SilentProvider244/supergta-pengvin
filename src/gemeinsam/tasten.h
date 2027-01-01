@@ -48,7 +48,12 @@ static void teins(int i,const char*sek,const char*n,const char*w,int immer,int*n
 static void tzurueck(twahl*w,int nw,int ab,int*neu){static struct timespec alt;struct stat s;if(!H->config.set_choice||!H->config.get_choice||stat(tini,&s)||s.st_mtim.tv_sec==alt.tv_sec&&s.st_mtim.tv_nsec==alt.tv_nsec)return;alt=s.st_mtim;
  for(int i=0;i<nw&&ab+i<64;i++){if(!w[i].da)continue;const char**l=w[i].pad?top:tok;int n=w[i].pad?topn:tokn;uint32_t x=H->config.get_choice(H->config.ctx,w[i].c);char b[64];if(x>=(uint32_t)n||strcmp(l[x],tstand[ab+i])||!tlies(w[i].pad?tpads:tkeys,w[i].kn,b,64)||!strcmp(b,l[x]))continue;
   for(int k=0;k<n;k++)if(!strcmp(l[k],b)){if(H->config.set_choice(H->config.ctx,w[i].c,k)){snprintf(tstand[ab+i],48,"%s",b);*neu=1;say("Einstellungsmenue: %s ist jetzt %s",w[i].kn,b);}break;}}}
-static int tabgleich(taktion*a,int na,twahl*w,int nw,int immer){char p[660],b[48];snprintf(p,660,"%s/tasten",tdat);struct stat st;if(stat(tini,&st))return 0;if(!tstandda){tstandda=1;static char d[4000];if(tdatei(p,d,4000)>0){int i=0;for(char*z=d;*z&&i<64;i++){char*e=strchr(z,'\n');if(!e)break;*e=0;snprintf(tstand[i],48,"%s",z);z=e+1;}}}
+static int tabgleich(taktion*a,int na,twahl*w,int nw,int immer){char p[660],b[48];snprintf(p,660,"%s/tasten",tdat);struct stat st;if(stat(tini,&st))return 0;if(!tstandda){tstandda=1;static char d[4000];if(tdatei(p,d,4000)>0){int i=0;for(char*z=d;*z&&i<64;i++){char*e=strchr(z,'\n');if(!e)break;*e=0;snprintf(tstand[i],48,"%s",z);z=e+1;}
+  // Eine Aktion kam hinten dazu: die Auswahllisten stehen in der alten Datei zwei Zeilen weiter vorn. Leer heisst: noch nie abgeglichen
+#ifndef TNURWAHL /* Mods, bei denen nur Auswahllisten dazukamen: gleiche Zeilenzahl, aber nichts verschieben */
+  if(na>1&&i==2*(na-1)+nw&&i+2<=64){memmove(tstand+2*na,tstand+2*na-2,nw*sizeof*tstand);memset(tstand+2*na-2,0,2*sizeof*tstand);}
+#endif
+ }}
  int k=0,neu=0;if(!immer)tzurueck(w,nw,2*na,&neu);for(int i=0;i<na;i++){pengvin_key_chord_t kc={0};pengvin_pad_chord_t pc={0};int da=a[i].a&&H->actions_ext.get_binding&&H->actions_ext.get_binding(H->actions_ext.ctx,a[i].a,&kc,&pc);if(da&&ttaste(kc,b,48))teins(k,tkeys,a[i].kn,b,immer,&neu);k++;if(da&&tknopf(pc.buttons,b,48))teins(k,tpads,a[i].pn,b,immer,&neu);k++;}
  for(int i=0;i<nw;i++){if(w[i].da&&H->config.get_choice){uint32_t x=H->config.get_choice(H->config.ctx,w[i].c);if(x<(uint32_t)(w[i].pad?topn:tokn))teins(k,w[i].pad?tpads:tkeys,w[i].kn,(w[i].pad?top:tok)[x],immer,&neu);}k++;}
  if(neu){int f=open(p,O_WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC,0644);if(f>=0){for(int i=0;i<k&&i<64;i++)dprintf(f,"%s\n",tstand[i]);close(f);}}return neu;}

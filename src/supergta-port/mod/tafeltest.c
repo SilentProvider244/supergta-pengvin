@@ -6,7 +6,7 @@
 static int gut=1;static void soll(const char*w,int ok){printf("%s %s\n",ok?"ok  ":"FEHL",w);gut&=ok;}
 static char dd[64],datei[200];static void schreib(const char*t){static int n;int f=open(datei,O_CREAT|O_TRUNC|O_WRONLY,0644);write(f,t,strlen(t));struct timespec z[2]={{1000+ ++n,0},{1000+n,0}};futimens(f,z);close(f);}
 static void tlog(uintptr_t c,pengvin_log_level_t l,pengvin_utf8_t m){}
-static uint64_t nres(pengvin_utf8_t n){return n.len;}static bool ninv(uint64_t h,const uint64_t*a,size_t n,uint64_t*r,size_t c){static unsigned z;for(size_t i=0;i<c;i++)r[i]=0;if(h==21){r[0]=1;r[1]=2;}if(h==24)r[0]=++z/50&1;return 1;}
+uint32_t spr;static uint64_t nres(pengvin_utf8_t n){return n.len;}static bool ninv(uint64_t h,const uint64_t*a,size_t n,uint64_t*r,size_t c){static unsigned z;for(size_t i=0;i<c;i++)r[i]=0;if(h==strlen("LOCALIZATION::GET_CURRENT_LANGUAGE"))r[0]=spr;if(h==21){r[0]=1;r[1]=2;}if(h==24)r[0]=++z/50&1;return 1;}
 static bool kd(uint8_t v){return v==0x45;}static void bk(uintptr_t c,uint8_t v){}
 static bool mess(uintptr_t c,pengvin_utf8_t t,float s,float*w,float*h){*w=t.len*8;*h=16;return 1;}
 static int halb;static void txt(uintptr_t c,float x,float y,pengvin_utf8_t t,float s,float r,float g,float b,float a,float q){static __thread char v[3000];if(t.len>200)halb++;}
@@ -17,10 +17,12 @@ static void* fein(void*p){pengvin_pad_t x={0};while(!aus){knoepfe_pad(0,0,1,&x);
 int main(void){static pengvin_host_api_t h;h.log=tlog;*(void**)&h.natives.resolve=nres;*(void**)&h.natives.invoke=ninv;*(void**)&h.input.is_key_down=kd;*(void**)&h.input_ext.block_key=bk;H=&h;strcpy(dd,"/tmp/tafeltest.XXXXXX");mkdtemp(dd);char p[200];
  snprintf(p,200,"%s/vise",dd);mkdir(p,0755);strcat(p,"/scripts");mkdir(p,0755);strcat(p,"/.data");mkdir(p,0755);snprintf(datei,200,"%s/superman.json",p);snprintf(p,200,"%s/supergta",dd);mkdir(p,0755);snprintf(tdat,640,"%s",p);snprintf(tini,640,"%s/e.ini",p);
  {int f=open(tini,O_CREAT|O_WRONLY,0644);static const char*t="[KEYS]\nkey_powers = J\nkey_fly = Space\n[CONTROLLER]\npad_punch = X\n";write(f,t,strlen(t));close(f);}strcpy(tkeys,"KEYS");strcpy(tpads,"CONTROLLER");
+ {extern uint32_t spr;spr=0x64CB58DA;soll("Spiel auf Deutsch (de)",hdeutsch()==1&&tdeutsch()==1);anleitung_bauen(1);soll("Tafel auf Deutsch",!strcmp(hT.z[0].a,"Kraefte an / aus")&&hT.n==13);spr=0x2FCD635A;soll("de-de",hdeutsch()==1);spr=0x08659ED8;soll("Spiel auf Englisch",hdeutsch()==0&&tdeutsch()==0);}
  schreib("{\"cfg\":{\"army\":true,\"powers\":true}}");soll("Standardtaste, an",kraefte()==1);schreib("{\"cfg\":{\"powers\":false}}");soll("Standardtaste, aus",kraefte()==0);
  schreib("{\"binds\":{\"menu\":117,\"powers\":74},\"cfg\":{\"army\":true,\"powers\":true,\"volume\":0.85},\"pad_binds\":{\"powers\":45}}");soll("Taste umgelegt, an",kraefte()==1);
  schreib("{\"binds\":{\"powers\":74},\"cfg\":{\"powers\":false},\"pad_binds\":{\"powers\":45}}");soll("Taste umgelegt, aus",kraefte()==0);
  schreib("{ \"pad_binds\" : { \"powers\" : 45 } , \"probe cfg\":\"powers\",\"x\":[{\"powers\":true},\"cfg\"], \"cfg\" : { \"a\":{\"powers\":false},\"text\":\"\\\"powers\\\":false\", \"powers\" : true } }");soll("andere Reihenfolge, Leerzeichen, Fallen",kraefte()==1);
  schreib("{\"binds\":{\"powers\":74},\"cf");soll("halb geschrieben: alter Wert bleibt",kraefte()==1);
+ {int na=TN(ta),nw=TN(tw),n=2*(na-1)+nw,ok=1;char q[300];snprintf(q,300,"%s/tasten",tdat);FILE*f=fopen(q,"w");for(int i=0;i<n;i++)fprintf(f,"W%d\n",i);fclose(f);tabgleich(ta,na,tw,nw,0);for(int i=0;i<2*na-2;i++){char e[9];snprintf(e,9,"W%d",i);ok&=!strcmp(tstand[i],e);}ok&=!*tstand[2*na-2]&&!*tstand[2*na-1];for(int i=0;i<nw;i++){char e[9];snprintf(e,9,"W%d",2*na-2+i);ok&=!strcmp(tstand[2*na+i],e);}soll("gespeicherte Tasten von 1.3.2 bleiben richtig zugeordnet",ok);unlink(q);}
  stand=1;pthread_t a,b,c;pthread_create(&a,0,fbild,0);pthread_create(&b,0,fein,0);pthread_create(&c,0,fbild,0);for(int i=0;i<3000;i++){if(i%3==0)schreib(i%2?"{\"binds\":{\"powers\":74},\"cfg\":{\"powers\":true}}":"{\"binds\":{\"powers\":74},\"cfg\":{\"powers\":false}}");takt(0,i,0.016,1);}aus=1;pthread_join(a,0);pthread_join(b,0);pthread_join(c,0);soll("Takt, Bild und Eingabe gleichzeitig",!halb);
  snprintf(p,200,"rm -r '%s'",dd);system(p);puts(gut?"alles bestanden":"NICHT BESTANDEN");return !gut;}

@@ -1,5 +1,5 @@
 name = "SuperGTA (Port)"
-version = "1.3.2-pengvin.3"
+version = "1.4.1-pengvin.1"
 author = "DannyMZ (port: SilentProvider244)"
 description = "Port of SuperGTA by DannyMZ: fly, heat vision, super speed, throw people and cars. F6 opens the menu, P turns the powers on."
 library = "libsupergta.so"
