@@ -12,7 +12,7 @@
 #include <stdlib.h>
 #include <time.h>
 #include <sys/stat.h>
-static const pengvin_host_api_t*H;static char mdir[512],paket[600],marke[600];static volatile float gross[2];static int stand,bereit,nach;
+static const pengvin_host_api_t*H;static char mdir[512],paket[600],marke[600];static _Atomic float gross[2];static _Atomic int stand;static int bereit,nach;
 typedef struct{int(*bind)(const void*);void(*an)(void*);void(*aus)(void*);}zugang;static zugang z[4];
 static const char*pl[4]={"superman_fov","superman_gore","superman_guard","superman_view"};
 static void say(const char*f,...){char b[700];va_list a;va_start(a,f);int k=vsnprintf(b,sizeof b,f,a);va_end(a);if(k>699)k=699;H->log(H->ctx,2,(pengvin_utf8_t){(void*)b,k});}
@@ -24,7 +24,7 @@ static void dateien(uintptr_t u,pengvin_utf8_t n,pengvin_utf8_t p){kersatz_melde
 static int paketneu;static int tdeutsch(void);
 static void starten(void){stand=-1;if(!access(marke,F_OK)){setze(0);hinweis(tdeutsch()?"SuperGTA bleibt dieses Mal aus: Das Spiel wurde zuletzt unerwartet beendet. Nach dem naechsten Neustart geht es wieder.":"SuperGTA stays off this time: the game closed unexpectedly before. It works again after the next restart.");return;}
  if(paketneu){hinweis(paketneu>0?tdeutsch()?"SuperGTA ist eingerichtet. Bitte das Spiel einmal neu starten, bis dahin bleibt es aus.":"SuperGTA is set up. Please restart the game once. Until then it stays off.":"SuperGTA could not copy its script package into VISE's packages folder.");return;}setze(1);int k=0;
- for(int i=0;i<4;i++){char p[700];snprintf(p,700,"%s/plug/%s.so",mdir,pl[i]);void*l=dlopen(p,RTLD_NOW|RTLD_LOCAL|RTLD_NODELETE);int(*f)(const void*,const char*,const char*,const volatile float*,zugang*)=l?dlsym(l,"supergta_plug"):0;if(!f){say("%s: %s",pl[i],dlerror());continue;}f(H,pl[i],mdir,gross,&z[i]);
+ for(int i=0;i<4;i++){char p[700];snprintf(p,700,"%s/plug/%s.so",mdir,pl[i]);void*l=dlopen(p,RTLD_NOW|RTLD_LOCAL|RTLD_NODELETE);int(*f)(const void*,const char*,const char*,const _Atomic float*,zugang*)=l?dlsym(l,"supergta_plug"):0;if(!f){say("%s: %s",pl[i],dlerror());continue;}f(H,pl[i],mdir,gross,&z[i]);
   char b[900];snprintf(b,900,"{\"name\":\"%s\",\"dir\":\"%s/packages/superman/plugins\",\"vicehook_bind\":\"0x%lx\",\"vicehook_attach\":\"0x%lx\",\"vicehook_detach\":\"0x%lx\",\"vicehook_on_load\":\"0x0\"}",pl[i],mdir,(long)z[i].bind,(long)z[i].an,(long)z[i].aus);emit("vise:register_plugin",b);k++;}
  say("%d von 4 Plugins angemeldet",k);stand=k==4;}
 #define TSTIL 1

@@ -11,14 +11,17 @@ __asm__(".symver asinf,asinf@GLIBC_2.2.5");__asm__(".symver atan2f,atan2f@GLIBC_
 #include <errno.h>
 #include "../../vironman-port/lader/lader.c"
 #define VERST __attribute__((visibility("hidden")))
-static const pengvin_host_api_t*H;static char name[64],mdir[512];static const volatile float*gross;static int fertig,skript;
+static const pengvin_host_api_t*H;static char name[64],mdir[512];static const _Atomic float*gross;static int fertig,skript;
 static u64*antwort(void){return nres_;}
 static void say(const char*f,...){static int n;if(strstr(f,"Pruefsummenart"))return;if(n>3000||!H)return;n++;char b[2048];int j=snprintf(b,80,"%s: ",name);va_list a;va_start(a,f);int k=vsnprintf(b+j,sizeof b-j,f,a);va_end(a);k+=j;if(k>2047)k=2047;while(k&&b[k-1]=='\n')k--;H->log(H->ctx,2,(pengvin_utf8_t){(void*)b,k});}
 void*vh_suche(const char*);int vh_bind(const void*);void vh_modul(void*);W void vh_skript(void*,void*);W void vh_skript2(void*,void*);W void vh_abmelden(void*);W void vh_taste(void*);W void vh_tasteweg(void*);W int vh_textur(const char*);W int vh_ton(void);W int vh_tonort(void);void vh_warten(u32);int vh_lesen(const void*,void*,u64);
-VERST void pfadlinux(const char*w,char*l){u16 b[1024];int i=0;for(;w&&w[i]&&i<1023;i++)b[i]=(u8)w[i];b[i]=0;lpathW(b,l);}
+VERST void pfadlinux(const char*w,char*l){u16 b[1024];*l=0;if(a2w(w,b,1024))lpathW(b,l);}
 // ---- Thread-Speicher
 static void tlsruf(u32 grund);
-__attribute__((used,visibility("hidden"))) W u64*tls_holen(void){if(!meinTls){u8*d=calloc(1,tlslen+tlszero+64);memcpy(d,tlsraw,tlslen);u64*a=calloc(64,8);a[0]=(u64)d;meinTls=a;if(fertig)tlsruf(2);}return meinTls;}
+// Endet ein Faden, gibt pthread seinen Speicher hier frei. Die Bibliothek bleibt geladen (RTLD_NODELETE), der Abbau ist also immer da.
+static pthread_key_t tlsweg;static int tlswegda;static void tlsfrei(void*p){u64*a=p;meinTls=0;free((void*)a[0]);free(a);}
+__attribute__((constructor)) static void tlsstart(void){tlswegda=!pthread_key_create(&tlsweg,tlsfrei);}
+__attribute__((used,visibility("hidden"))) W u64*tls_holen(void){if(!meinTls){u8*d=calloc(1,tlslen+tlszero+64);u64*a=calloc(64,8);if(!d||!a)abort();memcpy(d,tlsraw,tlslen);a[0]=(u64)d;meinTls=a;if(tlswegda)pthread_setspecific(tlsweg,a);if(fertig)tlsruf(2);}return meinTls;}
 #define TLSSTUB(name,vor) __asm__(".text\n.hidden " #name "\n.globl " #name "\n" #name ":\npushfq\npush %rax\npush %rcx\npush %rdx\npush %r8\npush %r9\npush %r10\npush %r11\npush %rbp\nmov %rsp,%rbp\nsub $144,%rsp\nand $-16,%rsp\n" \
  "movups %xmm0,32(%rsp)\nmovups %xmm1,48(%rsp)\nmovups %xmm2,64(%rsp)\nmovups %xmm3,80(%rsp)\nmovups %xmm4,96(%rsp)\nmovups %xmm5,112(%rsp)\ncall tls_holen\n" \
  "movups 32(%rsp),%xmm0\nmovups 48(%rsp),%xmm1\nmovups 64(%rsp),%xmm2\nmovups 80(%rsp),%xmm3\nmovups 96(%rsp),%xmm4\nmovups 112(%rsp),%xmm5\n" \
@@ -38,7 +41,9 @@ static int imcode(u64 a,u64 n){return a>=GAME+0x1000&&a+n<=GAME+0x5f41000;}
 #define KAMERA (GAME+0xfbcc20)
 static u64 pvkam;
 static void platzsetzen(u64 v){u32 alt=0;if(vprotM((void*)PLATZ,8,4,&alt)){__atomic_store_n((u64*)PLATZ,v,5);vprotM((void*)PLATZ,8,alt,&alt);}}
-static void kamera(void){u64 v=__atomic_load_n((u64*)PLATZ,5);u64*orig=(u64*)(base+0x4c8c8);if(v==KAMERA||pvkam||strcmp(name,"superman_fov")||*orig!=KAMERA)return;pvkam=v;platzsetzen(KAMERA);*orig=v;say("Kameraplatz mit PengVIn geteilt");}
+// Wo das Plugin die urspruengliche Kamerafunktion ablegt, wechselt je Fassung. Es schreibt sie beim Start in .data, vor dem Blick auf den Platz.
+static u64*kameraort(void){u8*pe=base+rd32(base+60),*s=pe+24+*(u16*)(pe+20);u64*o=0;int z=0;for(int i=0;i<*(u16*)(pe+6);i++,s+=40)if(!memcmp(s,".data\0\0",8)){u64*p=(u64*)(base+rd32(s+12));for(u32 k=0;k<rd32(s+8)/8;k++)if(p[k]==KAMERA){o=p+k;z++;}}if(z==1)return o;say("Kameraplatz: Zeiger im Plugin %d-mal gefunden, Sichtfeld und Kleidung bleiben aus",z);return 0;}
+static void kamera(void){u64 v=__atomic_load_n((u64*)PLATZ,5);if(v==KAMERA||pvkam||strcmp(name,"superman_fov"))return;static int kaputt;u64*orig=kaputt?0:kameraort();if(!orig){kaputt=1;return;}pvkam=v;platzsetzen(KAMERA);*orig=v;say("Kameraplatz mit PengVIn geteilt");}
 static int lesen(void*a,void*b,u64 n){u64 x=(u64)a;if(x==PLATZ&&n==8)kamera();if(imcode(x,n)&&n<=256&&H->detours_more.original_bytes(H->detours_more.ctx,x,b,n))return 1;return vh_lesen(a,b,n);}
 VERST W int memM(void*a,void*b,u64 n){return lesen(a,b,n);}
 static W int rpmM(void*h,void*a,void*b,u64 n,u64*g){int r=lesen(a,b,n);if(g)*g=r?n:0;return r;}
@@ -67,8 +72,8 @@ static W int mkdM(const u16*n,void*s){char p[1024];lpathW(n,p);if(!mkdir(p,0755)
 static W void* ffxM(const u16*n,int l,u32*o,int a,void*b,u32 f){return FFirstW_(n,o);}
 static W int cmpo(const u16*a,int n,const u16*b,int m,int ig){if(n<0)n=wcslen_(a);if(m<0)m=wcslen_(b);for(int i=0;i<n&&i<m;i++){int d=(ig?wl(a[i]):a[i])-(ig?wl(b[i]):b[i]);if(d)return d<0?1:3;}return n<m?1:n>m?3:2;}
 static W int cmps(u32 l,u32 f,const u16*a,int n,const u16*b,int m){return cmpo(a,n,b,m,f&1);}
-static W int mb2w(u32 cp,u32 f,const u8*s,int n,u16*d,int m){if(cp!=65001)return MB2W_(cp,f,s,n,d,m);if(n<0)n=strlen((char*)s)+1;int k=0;for(int i=0;i<n;){u32 c=s[i++];int z=c>=0xf0?3:c>=0xe0?2:c>=0xc0?1:0;if(z){c&=0x3f>>z;while(z--&&i<n)c=c<<6|(s[i++]&63);}int l=c>0xffff?2:1;if(m){if(k+l>m){lasterr=122;return 0;}if(l==2){c-=0x10000;d[k]=0xd800|c>>10;d[k+1]=0xdc00|(c&1023);}else d[k]=c;}k+=l;}return k;}
-static W int w2mb(u32 cp,u32 f,const u16*s,int n,u8*d,int m,void*x,void*y){if(cp!=65001)return W2MB_(cp,f,s,n,d,m,x,y);if(n<0)n=wcslen_(s)+1;int k=0;for(int i=0;i<n;){u32 c=s[i++];if(c>>10==0x36&&i<n)c=0x10000+((c&1023)<<10|(s[i++]&1023));u8 t[4];int l;if(c<128){t[0]=c;l=1;}else if(c<2048){t[0]=0xc0|c>>6;t[1]=0x80|(c&63);l=2;}else if(c<65536){t[0]=0xe0|c>>12;t[1]=0x80|(c>>6&63);t[2]=0x80|(c&63);l=3;}else{t[0]=0xf0|c>>18;t[1]=0x80|(c>>12&63);t[2]=0x80|(c>>6&63);t[3]=0x80|(c&63);l=4;}if(m){if(k+l>m){lasterr=122;return 0;}memcpy(d+k,t,l);}k+=l;}return k;}
+static W int mb2w(u32 cp,u32 f,const u8*s,int n,u16*d,int m){if(cp&&cp!=65001&&cp!=1252)return MB2W_(cp,f,s,n,d,m);if(n<0)n=strlen((char*)s)+1;int k=0;for(int i=0;i<n;){u32 c=s[i++];int z=c>=0xf0?3:c>=0xe0?2:c>=0xc0?1:0;if(z){c&=0x3f>>z;while(z--&&i<n)c=c<<6|(s[i++]&63);}int l=c>0xffff?2:1;if(m){if(k+l>m){lasterr=122;return 0;}if(l==2){c-=0x10000;d[k]=0xd800|c>>10;d[k+1]=0xdc00|(c&1023);}else d[k]=c;}k+=l;}return k;}
+static W int w2mb(u32 cp,u32 f,const u16*s,int n,u8*d,int m,void*x,void*y){if(cp&&cp!=65001&&cp!=1252)return W2MB_(cp,f,s,n,d,m,x,y);if(n<0)n=wcslen_(s)+1;int k=0;for(int i=0;i<n;){u32 c=s[i++];if(c>>10==0x36&&i<n)c=0x10000+((c&1023)<<10|(s[i++]&1023));u8 t[4];int l;if(c<128){t[0]=c;l=1;}else if(c<2048){t[0]=0xc0|c>>6;t[1]=0x80|(c&63);l=2;}else if(c<65536){t[0]=0xe0|c>>12;t[1]=0x80|(c>>6&63);t[2]=0x80|(c&63);l=3;}else{t[0]=0xf0|c>>18;t[1]=0x80|(c>>12&63);t[2]=0x80|(c>>6&63);t[3]=0x80|(c&63);l=4;}if(m){if(k+l>m){lasterr=122;return 0;}memcpy(d+k,t,l);}k+=l;}return k;}
 static W int fwr(const void*p,u64 a,u64 n,void*f){say("%.*s",(int)(a*n),(char*)p);return n;} static W int fpc(int c,void*f){return c;} static W int vfpr(u64 o,void*fl,const char*f,void*l,u64*a){char b[1500];int k=wfmt(b,1500,f,a);say("%s",b);return k;}
 static struct{const char*n;void*f;}eigen[]={{"CloseHandle",closeM},{"GetProcAddress",procM},{"VirtualProtect",vprotM},{"ReadProcessMemory",rpmM},{"WriteProcessMemory",wpmM},{"GetAsyncKeyState",keyM},{"GetForegroundWindow",fgM},{"GetWindowThreadProcessId",wtpM},{"GetClientRect",rectM},{"EnumWindows",enumwM},{"IsWindowVisible",one},{"GetWindow",zero},
  {"ExitProcess",endeM},{"TerminateProcess",endeM},{"abort",endeM},{"_exit",endeM},{"CreateFileW",cfile},{"SetEndOfFile",eofM},{"FlushFileBuffers",one},{"CreateDirectoryW",mkdM},{"FindFirstFileExW",ffxM},{"CompareStringOrdinal",cmpo},{"CompareStringW",cmps},{"MultiByteToWideChar",mb2w},{"WideCharToMultiByte",w2mb},{"InitializeCriticalSectionAndSpinCount",InitCS_},{"TlsAlloc",FlsAlloc_},{"TlsSetValue",FlsSetValue_},{"TlsFree",FlsFree_},{"GetUserDefaultLCID",Lang_},{"IsValidLocale",one},{"CreateProcessW",nein},{"__C_specific_handler",cspec},{"GetProcessTimes",zeiten},
@@ -94,4 +99,4 @@ static int laden(void){FAKE=1;
 static void einschalten(void*m){static int z;if(z++){say("ein zweites Laden geht nicht, bitte das Spiel neu starten");return;}vh_modul(m);u64 gs=0;syscall(SYS_arch_prctl,ARCH_GET_GS,&gs);if(!gs){say("ohne Windows-Umgebung, bleibt aus");return;}if(!laden())return;tlsruf(1);int r=((W int(*)(void*,u32,void*))(base+rd32(raw+rd32(raw+60)+24+16)))(base,1,0);say("DllMain %d",r);fertig=r;skript=1;}
 static void schluss(void*m){if(!fertig)return;fertig=0;((W int(*)(void*,u32,void*))(base+rd32(raw+rd32(raw+60)+24+16)))(base,0,0);if(pvkam&&(*(u64*)PLATZ==KAMERA||*(u64*)PLATZ-(u64)base<imgsize))platzsetzen(pvkam);}
 typedef struct{int(*bind)(const void*);void(*an)(void*);void(*aus)(void*);}zugang;
-__attribute__((visibility("default"))) int supergta_plug(const void*h,const char*n,const char*d,const volatile float*g,zugang*z){H=h;snprintf(name,64,"%s",n);snprintf(mdir,512,"%s",d);gross=g;z->bind=vh_bind;z->an=einschalten;z->aus=schluss;return 1;}
+__attribute__((visibility("default"))) int supergta_plug(const void*h,const char*n,const char*d,const _Atomic float*g,zugang*z){H=h;snprintf(name,64,"%s",n);snprintf(mdir,512,"%s",d);gross=g;z->bind=vh_bind;z->an=einschalten;z->aus=schluss;return 1;}

@@ -1,6 +1,6 @@
 // Spielt die Fahndung nach: Obergrenze und Sterne wie im Spiel, dazu eine zweite Mod mit "Never Wanted"
 #define _GNU_SOURCE
-#include "../vironman-port/mod/pengvin_mod.h"
+#include "../supergta-port/mod/pengvin_mod.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -26,7 +26,7 @@ int main(void){static pengvin_host_api_t h;h.data_dir=TU("/tmp");*(void**)&h.nat
  for(int i=0;i<9;i++){polizei_takt(1);tat(4);}soll("aus im Anzug: keine Sterne, auch nach Taten",sterne==0&&kappe==0);
  kappe=6;tat(6);polizei_takt(1);soll("andere Mod hebt die Grenze: wieder 0",sterne==0&&kappe==0);
  faden=0;polizei_takt(0);soll("falscher Faden: nichts gerufen",!falsch&&kappe==0);faden=1;
- polizei_takt(0);tat(2);soll("Anzug aus: Grenze zurueck auf 5, Sterne gehen wieder",kappe==5&&sterne==2);
- polizei_takt(1);schalter=1;polizei_takt(1);tat(3);soll("Schalter wieder an: Sterne im Anzug",kappe==5&&sterne==3);
+ polizei_takt(0);tat(2);soll("Anzug aus: Grenze zurueck auf 6, Sterne gehen wieder",kappe==6&&sterne==2);
+ polizei_takt(1);schalter=1;polizei_takt(1);tat(3);soll("Schalter wieder an: Sterne im Anzug",kappe==6&&sterne==3);
  schalter=0;kappe=0;sterne=0;polizei_takt(1);polizei_takt(1);polizei_takt(0);soll("Never Wanted einer anderen Mod bleibt stehen",kappe==0);
  kappe=4;polizei_takt(1);polizei_takt(0);soll("eigene Grenze 4 kommt zurueck",kappe==4);soll("Spielbefehle richtig gerufen",!falsch);puts(gut?"ALLES BESTANDEN":"FEHLER");return !gut;}

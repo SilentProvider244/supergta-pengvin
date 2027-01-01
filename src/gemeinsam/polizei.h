@@ -10,5 +10,5 @@ static void polizei_takt(int an){int ruhe=an&&pda&&!H->config.get_bool(H->config
  uint64_t r[4],p[4],a[2]={0};if(!pruf(lies,0,0,r))return;int m=(int)r[0];
  if(!ruhe){if(pkappe>0&&m==0){a[0]=pkappe;pruf(setz,a,1,r);}pkappe=-1;say("Police react again");return;}
  // Obergrenze 0 von einer anderen Mod (Never Wanted) gehoert ihr: nicht merken, spaeter nicht anheben
- if(m>0){if(pkappe<=0)say("Police stay calm, the limit was %d",m);pkappe=m>5?5:m;pruf(setz,a,1,r);}else if(pkappe<0)pkappe=0;
+ if(m>0){if(pkappe<=0)say("Police stay calm, the limit was %d",m);pkappe=m;pruf(setz,a,1,r);}else if(pkappe<0)pkappe=0;
  if(pruf(ped,0,0,p)&&(p[0]||p[1])){a[0]=p[0];a[1]=p[1];if(pruf(stufe,a,2,r)&&(int)r[0]>0)pruf(weg,a,2,r);}}

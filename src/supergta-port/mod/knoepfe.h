@@ -1,10 +1,10 @@
 // Einzelne Knoepfe fuer Kraefte: das Spiel darf auf denselben Knopf nicht auch noch reagieren (A sprinten, X springen, Y einsteigen).
 // SuperGTA sperrt die Spielaktion nur, solange der erste Knopf einer Kombination gehalten wird. Andere Mods sehen den Knopf weiter.
 // Ebenso die Tasten 1, 2, 3 und 5: das Original sperrt das Waffenrad nur im Flug, am Boden ging es beim Laser (1 halten) mit auf.
-static volatile uint32_t kmaske;static uint8_t ktast[4];static int kan;static volatile double kwann;
+static _Atomic uint32_t kmaske;static uint8_t ktast[4];static int kan;static _Atomic double kwann; // kmaske, kwann, khaengt liest auch der Eingabe-Faden
 // Haelt er sich an einem Fluggeraet fest, zieht das Original den Piloten nur mit F, der Autotaste oder Y heraus. PengVIns eigene
 // Belegung steigt aber mit E ein. Solange er haengt, bekommen die Skripte E deshalb als F. Die Figur haengt dann am Anker, der Anker am Fahrzeug.
-static volatile int khaengt;
+static _Atomic int khaengt;
 __attribute__((visibility("hidden"))) int kersatz(int vk){return vk==0x46&&khaengt&&jetztS()-kwann<0.25&&H->input.is_key_down&&H->input.is_key_down(0x45)?1:-1;}
 static void kersatz_melden(void){char b[64];snprintf(b,64,"{\"fn\":\"0x%lx\"}",(unsigned long)kersatz);emit("vise.input.register_vk_provider",b);}
 static uint32_t kbits(void){static struct timespec alt;static uint32_t m;struct stat s;if(stat(tini,&s)||s.st_mtim.tv_sec==alt.tv_sec&&s.st_mtim.tv_nsec==alt.tv_nsec)return m;static const char*n[]={"pad_powers","pad_fly","pad_up","pad_down","pad_fast","pad_dive","pad_punch","pad_grab","pad_lock","pad_heat","pad_heat_next","pad_eyes","pad_vehicle","pad_freelook"};static char d[40000];if(tdatei(tini,d,sizeof d)<=0)return m;alt=s.st_mtim;uint32_t x=0;

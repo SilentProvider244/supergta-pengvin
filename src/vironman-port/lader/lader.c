@@ -58,7 +58,9 @@ static u32 *tlsidx; static u8 *tlsraw; static u64 tlslen, tlszero;
 static void thread_env(void){ u8*d=calloc(1,tlslen+tlszero+64); memcpy(d,tlsraw,tlslen); tlsarr[0]=(u64)d; memset(teb,0,sizeof teb);
  teb[1]=(u64)&d; teb[2]=(u64)&d-6*1024*1024; teb[6]=(u64)teb; teb[11]=(u64)tlsarr; syscall(SYS_arch_prctl,ARCH_SET_GS,teb); }
 // ---- Namen
-static void w2a(const u16*s,char*d,int n){int i=0;for(;s&&s[i]&&i<n-1;i++)d[i]=(char)s[i];d[i]=0;}
+// UTF-16 nach UTF-8 und zurueck; schneidet nur zwischen ganzen Zeichen ab. Ergebnis: 1 = alles passte
+static int w2a(const u16*s,char*d,int n){int k=0;if(n<1)return 0;while(s&&*s){u32 c=*s++;if(c>>10==0x36&&*s>>10==0x37)c=0x10000+((c&1023)<<10|(*s++&1023));int l=c<128?1:c<2048?2:c<65536?3:4;if(k+l>=n){d[k]=0;return 0;}if(l==1)d[k]=c;else{static const u8 kopf[5]={0,0,0xc0,0xe0,0xf0};for(int i=l-1;i;i--,c>>=6)d[k+i]=0x80|(c&63);d[k]=kopf[l]|c;}k+=l;}d[k]=0;return 1;}
+static int a2w(const char*q,u16*d,int n){const u8*s=(const u8*)q;int k=0;if(n<1)return 0;while(s&&*s){u32 c=*s++;int z=c>=0xf0?3:c>=0xe0?2:c>=0xc0?1:0;if(z){c&=0x3f>>z;while(z--&&(*s&0xc0)==0x80)c=c<<6|(*s++&63);}int l=c>0xffff?2:1;if(k+l>=n){d[k]=0;return 0;}if(l==2){c-=0x10000;d[k]=0xd800|c>>10;d[k+1]=0xdc00|(c&1023);}else d[k]=c;k+=l;}d[k]=0;return 1;}
 static void lpath(const char*s,char*d){ if(s[0]&&s[1]==':')s+=2; int i=0;for(;s[i]&&i<1000;i++)d[i]=s[i]=='\\'?'/':s[i]; d[i]=0;}
 static W void* HeapAlloc_(void*h,u32 f,u64 n){return calloc(1,n?n:1);} static W int HeapFree_(void*h,u32 f,void*p){free(p);return 1;}
 static W void* HeapReAlloc_(void*h,u32 f,void*p,u64 n){return realloc(p,n);} static W u64 HeapSize_(void*h,u32 f,void*p){return malloc_usable_size(p);}
@@ -89,9 +91,9 @@ static W void AcquireSRWLockShared_(int64_t*l){for(;;){int64_t v=__atomic_load_n
 static W void ReleaseSRWLockShared_(int64_t*l){__atomic_sub_fetch(l,1,5);}
 static W int SleepConditionVariableSRW_(void*c,int64_t*l,u32 ms,u32 f){ReleaseSRWLockExclusive_(l);usleep(1000);AcquireSRWLockExclusive_(l);return 1;}
 static W void WakeAll_(void*c){}
-static W int InitCS_(void**c,u32 a,u32 b){pthread_mutex_t*m=malloc(sizeof*m);pthread_mutexattr_t t;pthread_mutexattr_init(&t);pthread_mutexattr_settype(&t,PTHREAD_MUTEX_RECURSIVE);pthread_mutex_init(m,&t);*c=m;return 1;}
-static W void EnterCS_(void**c){pthread_mutex_lock(*c);} static W void LeaveCS_(void**c){pthread_mutex_unlock(*c);} static W void DelCS_(void**c){}
-static int nfls; static W u32 FlsAlloc_(void*f){return nfls++;} static W void* FlsGetValue_(u32 i){return fls[i];} static W int FlsSetValue_(u32 i,void*v){fls[i]=v;return 1;} static W int FlsFree_(u32 i){return 1;}
+static W int InitCS_(void**c,u32 a,u32 b){pthread_mutex_t*m=malloc(sizeof*m);if(!m){*c=0;lasterr=8;return 0;}pthread_mutexattr_t t;pthread_mutexattr_init(&t);pthread_mutexattr_settype(&t,PTHREAD_MUTEX_RECURSIVE);pthread_mutex_init(m,&t);pthread_mutexattr_destroy(&t);*c=m;return 1;}
+static W void EnterCS_(void**c){if(*c)pthread_mutex_lock(*c);} static W void LeaveCS_(void**c){if(*c)pthread_mutex_unlock(*c);} static W void DelCS_(void**c){pthread_mutex_t*m=*c;if(!m)return;*c=0;if(pthread_mutex_destroy(m)){static int z;if(!z++)say("[lader] Sperre noch in Gebrauch, bleibt stehen\n");*c=m;return;}free(m);}
+static u32 nfls; static W u32 FlsAlloc_(void*f){u32 i=__atomic_load_n(&nfls,5);do if(i>=128){lasterr=259;return ~0u;}while(!__atomic_compare_exchange_n(&nfls,&i,i+1,0,5,5));return i;} static W void* FlsGetValue_(u32 i){if(i>=128){lasterr=87;return 0;}return fls[i];} static W int FlsSetValue_(u32 i,void*v){if(i>=128){lasterr=87;return 0;}fls[i]=v;return 1;} static W int FlsFree_(u32 i){return 1;}
 static W u32 GetLastError_(void){return lasterr;} static W void SetLastError_(u32 e){lasterr=e;}
 static W void* ident(void*p){return p;}
 static W u64 GetTickCount64_(void){struct timespec t;clock_gettime(CLOCK_MONOTONIC,&t);return t.tv_sec*1000ull+t.tv_nsec/1000000;}
@@ -122,7 +124,7 @@ else if(x>=(u64)&__ehdr_start&&x<(u64)&_end)*o=(void*)FAKE;
 #endif
 else if(x>=(u64)base&&x<(u64)base+imgsize)*o=base;}return *o!=0;}
 static W u32 ModFileA_(void*m,char*o,u32 n){return snprintf(o,n,"%s",m==base?plug:(u64)m==FAKE?"Z:\\spiel\\amd_fidelityfx_dx12.dll":EXE);}
-static W u32 ModFileW_(void*m,u16*o,u32 n){char b[512];u32 k=ModFileA_(m,b,512);for(u32 i=0;i<=k&&i<n;i++)o[i]=b[i];return k;}
+static W u32 ModFileW_(void*m,u16*o,u32 n){char b[1024];ModFileA_(m,b,1024);if(!n)return 0;int g=a2w(b,o,n);if(!g){lasterr=122;return n;}u32 k=0;while(o[k])k++;return k;}
 static W int EnumMod_(void*p,u64*o,u32 cb,u32*need){o[0]=GAME;if(cb>=16)o[1]=FAKE;*need=ffx_fn?16:8;return 1;}
 static void* lookup(const char*n);
 static W void* Proc_(void*m,const char*n){void*p=(u64)m==FAKE?(strcmp(n,"ffxDispatch")?0:ffx_fn):lookup(n);if((u64)m==FAKE&&!p)return 0;say("[lader] GetProcAddress %s %s\n",n,p?"ja":"nein");return p;}
