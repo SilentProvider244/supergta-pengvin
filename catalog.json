@@ -6,26 +6,26 @@
       "id": "supergta",
       "added": "2026-12-30T00:48:07Z",
       "name": "SuperGTA (port)",
-      "version": "1.4.1-pengvin.1",
+      "version": "1.4.1-pengvin.2",
       "author": "DannyMZ; PengVIn port by SilentProvider244",
-      "updated": "2027-01-01T07:42:15Z",
+      "updated": "2027-01-02T04:45:15Z",
       "category": "Gameplay",
       "summary": "Port of DannyMZ's SuperGTA: fly, heat vision, super speed, throw people and cars.",
       "description": "SuperGTA 1.4.1 by DannyMZ, ported to PengVIn. Fly, launch into the sky, break the sound barrier, use heat vision, run at super speed, hold on to helicopters and planes, punch, swing and throw people and cars. Original mod: https://github.com/iDannyMZ/SuperGTA. The police react to the powers by default; a switch in the mod's settings turns that off. The port's settings are in English and German.",
       "library": "libsupergta.so",
       "prebuilt": {
         "repo": "SilentProvider244/supergta-pengvin",
-        "tag": "v1.4.1-pengvin.1",
-        "asset": "supergta-v1.4.1-pengvin.1.zip",
-        "sha256": "00ece742f0dff2c4dbc96532de1301d236f6326ede8e401d1333303c97b18892",
-        "size": 14289056
+        "tag": "v1.4.1-pengvin.2",
+        "asset": "supergta-v1.4.1-pengvin.2.zip",
+        "sha256": "19670690300c38406a8fc8dec4366c22bb9c26ed90c124f33d67731df885cce7",
+        "size": 14292479
       },
       "requires": [
         "vise"
       ],
       "abi": "1.9",
-      "hotkeys": "P: powers on/off; F6 or RB + D-pad up: menu; Space twice or RB + LB: take off and land",
-      "notes": "Needs VISE 1.2.5 or newer. The first start after installing or updating, the mod sets itself up and asks you to restart the game once. After removing it, also delete mods/.pengvin/data/vise/packages/superman. Please report problems with the port to the port, not to the author of the mod.",
+      "hotkeys": "P: powers on/off; F6 or RB + D-pad up: menu; Space twice or RB + LB: take off and land; 4 or RB + D-pad down: slow motion",
+      "notes": "Needs VISE 1.2.5 or newer. The first start after installing or updating, the mod sets itself up and asks you to restart the game once. After removing it, also delete mods/.pengvin/data/vise/packages/superman. Keys and buttons can be rebound in the mod menu and in PengVIn's settings for the mod. By default they overlap with: F6 (VI-Stance, Mimi's Police Overhaul, Villain-FPV, Game DeVIce, Bus Driver, 4 Players Co-op), P (Ofhorse, Villain-FPV, 4 Players Co-op), RB + D-pad up (Kerosene, ViceUnleashed) and RB + D-pad down for slow motion (Karma Control, GyroAim, Enhanced Gore). Please report problems with the port to the port, not to the author of the mod.",
       "upstream": "https://github.com/iDannyMZ/SuperGTA",
       "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\"><rect width=\"48\" height=\"48\" fill=\"#12233f\"/><path d=\"M4 38 20 25M8 43 24 30M3 30 15 21\" stroke=\"#f2c230\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M17 31c-1 5-5 9-10 11 2-6 3-11 8-15z\" fill=\"#d6322e\"/><path d=\"M15 29 30 15l4 4-14 15z\" fill=\"#3f7fe0\"/><circle cx=\"35\" cy=\"14.5\" r=\"4.2\" fill=\"#f0c7a0\"/><path d=\"M31 21l10-1\" stroke=\"#3f7fe0\" stroke-width=\"3.6\" stroke-linecap=\"round\"/><circle cx=\"42.5\" cy=\"19.8\" r=\"2.3\" fill=\"#f0c7a0\"/></svg>"
     }
