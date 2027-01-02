@@ -33,7 +33,9 @@ H W void vh_taste(void*f){for(int i=0;i<4;i++)if(!tasten_[i]||(void*)tasten_[i]=
 H W void vh_tasteweg(void*f){for(int i=0;i<4;i++)if((void*)tasten_[i]==f){VT->keyboardHandlerUnregister(thand[i]);tasten_[i]=nullptr;}}
 H void pfadlinux(const char*win,char*linux_);
 H W int vh_textur(const char*p){char b[1024];pfadlinux(p,b);return VT->createTexture(b);}
-static void breit(const unsigned short*s,wchar_t*o){char a[1024],b[1024];int i=0;for(;s&&s[i]&&i<1023;i++)a[i]=(char)s[i];a[i]=0;pfadlinux(a,b);for(i=0;b[i];i++)o[i]=(unsigned char)b[i];o[i]=0;}
+// Pfad aus UTF-16 als Linux-Pfad. wchar_t ist hier 32 Bit breit, ein Zeichen je Stelle. o fasst 1024 Zeichen, b hat hoechstens 1023 Bytes
+static void breit(const unsigned short*s,wchar_t*o){char a[1024],b[1024];int k=0;while(s&&*s&&k<1019){unsigned c=*s++;if(c>>10==0x36&&*s>>10==0x37)c=0x10000+((c&1023)<<10|(*s++&1023));if(c<128)a[k++]=(char)c;else if(c<2048){a[k++]=(char)(0xc0|c>>6);a[k++]=(char)(0x80|(c&63));}else if(c<65536){a[k++]=(char)(0xe0|c>>12);a[k++]=(char)(0x80|(c>>6&63));a[k++]=(char)(0x80|(c&63));}else{a[k++]=(char)(0xf0|c>>18);a[k++]=(char)(0x80|(c>>12&63));a[k++]=(char)(0x80|(c>>6&63));a[k++]=(char)(0x80|(c&63));}}a[k]=0;
+ pfadlinux(a,b);const unsigned char*q=(const unsigned char*)b;k=0;while(*q){unsigned c=*q++;int z=c>=0xf0?3:c>=0xe0?2:c>=0xc0?1:0;if(z){c&=0x3f>>z;while(z--&&(*q&0xc0)==0x80)c=c<<6|(*q++&63);}o[k++]=(wchar_t)c;}o[k]=0;}
 H W int vh_ton(const unsigned short*p,float v,BOOL l){wchar_t b[1024];breit(p,b);return VT->audioPlay(b,v,l);}
 H W int vh_tonort(const unsigned short*p,Vector3 o,float r,float v,BOOL l){wchar_t b[1024];breit(p,b);return VT->audioPlayAt(b,o,r,v,l);}
 H void vh_warten(unsigned ms){draus s;VT->scriptWait(ms);}static W void warten(DWORD ms){vh_warten(ms);}

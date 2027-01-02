@@ -39,14 +39,14 @@ Fly, launch into the sky, break the sound barrier, use heat vision, run at super
 | Next laser type, glowing eyes | 3, 2 | not set |
 | Slow motion on or off | 4 | RB + D-pad down |
 
-Keys can be changed in the mod's own menu or in the pause menu: PengVIn → Mods → SuperGTA (Port). They are shown on screen when the powers go on.
+Keys can be changed in the mod's own menu or in the pause menu: PengVIn → Mods → SuperGTA (Port). The pause menu needs a single key, without Ctrl, Alt or Shift held, and one or two buttons. They are shown on screen when the powers go on.
 
 ## Settings of the port
 
 - **Police react to your powers** (on by default): crimes with your powers can bring you a wanted level. Off: no wanted level while the powers are on.
 - **Show the keys** (on by default): lists the keys when the powers go on.
 
-These two and the key list are in English and German, following the language of the game. The mod's own menu has more languages.
+These two and the key list are in English and German, following the language of the game. The mod's own menu has more languages. On Automatic it follows the language of the game too.
 
 ## What the port changes
 

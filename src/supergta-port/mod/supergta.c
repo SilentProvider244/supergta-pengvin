@@ -12,7 +12,7 @@
 #include <stdlib.h>
 #include <time.h>
 #include <sys/stat.h>
-static const pengvin_host_api_t*H;static char mdir[512],paket[600],marke[600];static _Atomic float gross[3]; // Breite, Hoehe, Leuchtobjekte an
+static const pengvin_host_api_t*H;static char mdir[512],paket[600],marke[600];static _Atomic float gross[4]; // Breite, Hoehe, Leuchtobjekte an, Sprache als Windows-Nummer
 static _Atomic int stand;static int bereit,nach;
 typedef struct{int(*bind)(const void*);void(*an)(void*);void(*aus)(void*);}zugang;static zugang z[4];
 static const char*pl[4]={"superman_fov","superman_gore","superman_guard","superman_view"};
@@ -23,13 +23,18 @@ static void emit(const char*t,const char*p){H->events.emit(H->events.ctx,(pengvi
 static void setze(int an){if(an){int f=open(marke,O_WRONLY|O_CREAT|O_CLOEXEC,0644);if(f>=0)close(f);}else unlink(marke);}
 static void kersatz_melden(void);
 static void dateien(uintptr_t u,pengvin_utf8_t n,pengvin_utf8_t p){kersatz_melden();char b[700];snprintf(b,700,"{\"dir\":\"%s/mods\"}",mdir);emit("vise:register_vfs",b);}
-static int paketneu;static int tdeutsch(void);
+static int paketneu;static int tdeutsch(void);static void sprache_merken(void);
 static void starten(void){stand=-1;if(!access(marke,F_OK)){setze(0);hinweis(tdeutsch()?"SuperGTA bleibt dieses Mal aus.\nDas Spiel wurde unerwartet beendet.\nNach dem naechsten Neustart geht es wieder.":"SuperGTA stays off this time.\nThe game closed unexpectedly before.\nIt works again after the next restart.");return;}
- if(paketneu){hinweis(paketneu>0?tdeutsch()?"SuperGTA ist eingerichtet.\nBitte das Spiel einmal neu starten.":"SuperGTA is set up.\nPlease restart the game once.":"SuperGTA could not copy its script package.\nPlease check VISE's packages folder.");return;}setze(1);int k=0;
- for(int i=0;i<4;i++){char p[700];snprintf(p,700,"%s/plug/%s.so",mdir,pl[i]);void*l=dlopen(p,RTLD_NOW|RTLD_LOCAL|RTLD_NODELETE);int(*f)(const void*,const char*,const char*,const _Atomic float*,zugang*)=l?dlsym(l,"supergta_plug"):0;if(!f){say("%s: %s",pl[i],dlerror());continue;}f(H,pl[i],mdir,gross,&z[i]);
-  char b[900];snprintf(b,900,"{\"name\":\"%s\",\"dir\":\"%s/packages/superman/plugins\",\"vicehook_bind\":\"0x%lx\",\"vicehook_attach\":\"0x%lx\",\"vicehook_detach\":\"0x%lx\",\"vicehook_on_load\":\"0x0\"}",pl[i],mdir,(long)z[i].bind,(long)z[i].an,(long)z[i].aus);emit("vise:register_plugin",b);k++;}
- say("%d von 4 Plugins angemeldet",k);stand=k==4;}
+ if(paketneu){hinweis(paketneu>0?tdeutsch()?"SuperGTA ist eingerichtet.\nBitte das Spiel einmal neu starten.":"SuperGTA is set up.\nPlease restart the game once.":"SuperGTA could not copy its script package.\nPlease check VISE's packages folder.");return;}sprache_merken();setze(1);int k=0;
+ for(int i=0;i<4;i++){char p[700];snprintf(p,700,"%s/plug/%s.so",mdir,pl[i]);void*l=dlopen(p,RTLD_NOW|RTLD_LOCAL|RTLD_NODELETE);int(*f)(const void*,const char*,const char*,const _Atomic float*,zugang*)=l?dlsym(l,"supergta_plug"):0;if(!f){say("%s: %s",pl[i],dlerror());continue;}f(H,pl[i],mdir,gross,&z[i]);k++;}
+ // Fehlt ein Plugin, wird keins angemeldet: halb laeuft die Mod nicht, und das Spiel ist dabei auch nicht abgestuerzt
+ if(k<4){setze(0);hinweis(tdeutsch()?"SuperGTA ist nicht vollstaendig.\nBitte die Mod neu installieren.":"SuperGTA is incomplete.\nPlease install the mod again.");say("%d von 4 Plugins geladen, die Mod bleibt aus",k);return;}
+ for(int i=0;i<4;i++){char b[900];snprintf(b,900,"{\"name\":\"%s\",\"dir\":\"%s/packages/superman/plugins\",\"vicehook_bind\":\"0x%lx\",\"vicehook_attach\":\"0x%lx\",\"vicehook_detach\":\"0x%lx\",\"vicehook_on_load\":\"0x0\"}",pl[i],mdir,(long)z[i].bind,(long)z[i].an,(long)z[i].aus);emit("vise:register_plugin",b);}
+ say("%d von 4 Plugins angemeldet",k);stand=1;}
 #define TSTIL 1
+// Im Einstellungsmenue gewaehlt, aber die Mod kann es nicht (Strg/Alt/Umschalt dazu, drei Knoepfe, keine Taste): einmal sagen, die alte Taste gilt weiter
+static void tnein(int i,int knopf,uint32_t w){static uint32_t war[16][2];if(i>15||war[i][knopf]==w+1)return;war[i][knopf]=w+1;say("Einstellungsmenue: Aktion %d, %s %x kann die Mod nicht, die alte Belegung gilt",i,knopf?"Knoepfe":"Taste",w);if(stand<=0)return;hinweis(tdeutsch()?knopf?"SuperGTA: Diese Knoepfe gehen hier nicht.\nBitte einen oder zwei Knoepfe waehlen.":"SuperGTA: Diese Taste geht hier nicht.\nBitte eine einzelne Taste waehlen.":knopf?"SuperGTA cannot use these buttons.\nPlease pick one or two buttons.":"SuperGTA cannot use this key.\nPlease pick a single key.");}
+#define TNEIN tnein
 #include "../../gemeinsam/tasten.h"
 #include "anleitung.h"
 #include "knoepfe.h"

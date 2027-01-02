@@ -25,7 +25,12 @@ static void tlisten(void){char b[64];for(int i=0;i<TN(tkn);i++)tok[tokn++]=tkn[i
  tok[tokn++]=TNIX;top[topn++]="Auto";
 #endif
  for(int i=0;i<TN(tpn);i++)top[topn++]=tpn[i].n;for(int h=0;h<4;h++)for(int i=0;i<TN(tpn);i++)if(i!=h){snprintf(b,64,"%s" TPLUS "%s",tpn[h].n,tpn[i].n);top[topn++]=tmerk(b);}}
-static int ttaste(pengvin_key_chord_t k,char*o,int c){if(!k.vk){if(TSTIL)return 0;snprintf(o,c,TNIX);return 1;}if(k.modifiers&&!(k.vk>=0xa0&&k.vk<=0xa5))return 0;if(k.vk>='A'&&k.vk<='Z'||k.vk>='0'&&k.vk<='9'){snprintf(o,c,"%c",k.vk);return 1;}if(k.vk>=0x70&&k.vk<=0x7b){snprintf(o,c,"F%d",k.vk-0x6f);return 1;}for(int i=0;i<TN(tkn);i++)if(tkn[i].v==k.vk){snprintf(o,c,"%s",tkn[i].n);return 1;}return 0;}
+static int ttaste(pengvin_key_chord_t k,char*o,int c){if(!k.vk){if(TSTIL)return 0;snprintf(o,c,TNIX);return 1;}if(k.modifiers&&!(k.vk>=0xa0&&k.vk<=0xa5))return 0;if(k.vk>='A'&&k.vk<='Z'||k.vk>='0'&&k.vk<='9'){snprintf(o,c,"%c",k.vk);return 1;}if(k.vk>=0x70&&k.vk<=0x7b){snprintf(o,c,"F%d",k.vk-0x6f);return 1;}for(int i=0;i<TN(tkn);i++)if(tkn[i].v==k.vk){snprintf(o,c,"%s",tkn[i].n);return 1;}
+#if TSTIL /* Namen aus menudef.luau der Mod; alle uebrigen Tasten nimmt sie als "key NUMMER" an */
+ static const struct{uint8_t v;const char*n;}m[]={{0x25,"Left"},{0x26,"Up"},{0x27,"Right"},{0x28,"Down"},{0xa5,"Right Alt"},{0xba,";"},{0xbb,"="},{0xbc,","},{0xbd,"-"},{0xbe,"."},{0xbf,"/"},{0xc0,"`"},{0xdb,"["},{0xdc,"\\"},{0xdd,"]"},{0xde,"'"}};for(int i=0;i<TN(m);i++)if(m[i].v==k.vk){snprintf(o,c,"%s",m[i].n);return 1;}
+ if(k.vk>=0x60&&k.vk<=0x69){snprintf(o,c,"Num %d",k.vk-0x60);return 1;}if(k.vk>6&&k.vk<255){snprintf(o,c,"key %d",k.vk);return 1;}
+#endif
+ return 0;}
 static int tknopf(uint32_t p,char*o,int c){if(!p){snprintf(o,c,TNIX);return 1;}int n=0;*o=0;for(int i=0;i<TN(tpn);i++)if(tpn[i].b&p){int l=strlen(o);snprintf(o+l,c-l,"%s%s",l?TPLUS:"",tpn[i].n);n++;p&=~tpn[i].b;}return !p&&n<3;}
 // Einen Wert lesen oder ersetzen, alles andere bleibt Byte fuer Byte
 static int tdatei(const char*p,char*b,int c){int f=open(p,O_RDONLY|O_CLOEXEC);if(f<0)return -1;int n=0,r;while(n<c-1&&(r=read(f,b+n,c-1-n))>0)n+=r;close(f);b[n]=0;return n;}
@@ -54,6 +59,10 @@ static int tabgleich(taktion*a,int na,twahl*w,int nw,int immer){char p[660],b[48
   if(na>1&&i==2*(na-1)+nw&&i+2<=64){memmove(tstand+2*na,tstand+2*na-2,nw*sizeof*tstand);memset(tstand+2*na-2,0,2*sizeof*tstand);}
 #endif
  }}
- int k=0,neu=0;if(!immer)tzurueck(w,nw,2*na,&neu);for(int i=0;i<na;i++){pengvin_key_chord_t kc={0};pengvin_pad_chord_t pc={0};int da=a[i].a&&H->actions_ext.get_binding&&H->actions_ext.get_binding(H->actions_ext.ctx,a[i].a,&kc,&pc);if(da&&ttaste(kc,b,48))teins(k,tkeys,a[i].kn,b,immer,&neu);k++;if(da&&tknopf(pc.buttons,b,48))teins(k,tpads,a[i].pn,b,immer,&neu);k++;}
+ int k=0,neu=0;if(!immer)tzurueck(w,nw,2*na,&neu);for(int i=0;i<na;i++){pengvin_key_chord_t kc={0};pengvin_pad_chord_t pc={0};int da=a[i].a&&H->actions_ext.get_binding&&H->actions_ext.get_binding(H->actions_ext.ctx,a[i].a,&kc,&pc);if(da&&ttaste(kc,b,48))teins(k,tkeys,a[i].kn,b,immer,&neu);
+#ifdef TNEIN /* Taste im Menue gewaehlt, die die Mod nicht kann: TNEIN(aktion,knopf) sagt es dem Spieler */
+  else if(da)TNEIN(i,0,kc.vk|kc.modifiers<<8);if(da&&!tknopf(pc.buttons,b,48))TNEIN(i,1,pc.buttons);
+#endif
+  k++;if(da&&tknopf(pc.buttons,b,48))teins(k,tpads,a[i].pn,b,immer,&neu);k++;}
  for(int i=0;i<nw;i++){if(w[i].da&&H->config.get_choice){uint32_t x=H->config.get_choice(H->config.ctx,w[i].c);if(x<(uint32_t)(w[i].pad?topn:tokn))teins(k,w[i].pad?tpads:tkeys,w[i].kn,(w[i].pad?top:tok)[x],immer,&neu);}k++;}
  if(neu){int f=open(p,O_WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC,0644);if(f>=0){for(int i=0;i<k&&i<64;i++)dprintf(f,"%s\n",tstand[i]);close(f);}}return neu;}
